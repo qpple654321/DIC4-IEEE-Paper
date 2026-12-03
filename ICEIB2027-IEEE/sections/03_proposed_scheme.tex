@@ -1,0 +1,49 @@
+% SOURCE: DIC3-Project-Refactor/DESIGN.md (architecture, data and algorithms).
+\section{Proposed Scheme}
+\label{sec:scheme}
+\subsection{Eight-Module System Architecture}
+Fig.~\ref{fig:arch} illustrates the proposed dataflow. The eight numbered modules correspond to the DIC3 design: (1) rider/scenario, (2) input, (3) planning and reasoning, (4) data acquisition, (5) analytics, (6) domain knowledge, (7) verification and decision, and (8) output and interaction. The language model coordinates specialized tools but does not substitute for numerical computation or rule evaluation.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.94\textwidth]{architecture.pdf}
+\caption{Proposed system architecture, derived from the student's DIC3 eight-module design. The verify--repair feedback is conceptual, not an implemented workflow.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Route Segmentation and Rider-Specific Pace}
+Let $r=(s_1,\dots,s_n)$ be a candidate route consisting of road segments. For a rider $u$, the feature vector $\mathbf{x}_i$ describes road grade, curvature, road class, length, and other obtainable characteristics. Historical GPX-derived moving times $t_i$ form the intended training targets. A simple multiple linear regression is planned as a baseline, and quantile models can estimate segment moving-time conditional quantiles $\hat{t}_{i,0.5}$ and $\hat{t}_{i,0.9}$. Models must be trained without mixing segments from the same trip across train and test partitions.
+
+Stops and breaks must be accounted for separately. A candidate nominal total trip duration can be defined as
+\begin{equation}
+\hat{T}_{0.5}=\sum_{i=1}^{n}\hat{t}_{i,0.5}+T_{\mathrm{stops}}.
+\label{eq:nominal}
+\end{equation}
+A trip-level calibration offset $c_{0.9}$, determined using held-out trips rather than test data, then yields a conservative planning bound
+\begin{equation}
+\hat{T}_{0.9}^{\mathrm{trip}}=\hat{T}_{0.5}+c_{0.9}.
+\label{eq:p90}
+\end{equation}
+The notation indicates the \emph{target} 90th-percentile coverage of future trip durations, not a guarantee of conditional coverage or a sum of segmentwise 90th percentiles. The specification assigns cumulative arrival windows for downstream data queries; those windows are design estimates subject to empirical calibration.
+
+\subsection{Five Coordinating Agents}
+An \emph{Orchestrator} parses the user's travel constraints and generates candidate departure times. A \emph{Pace Agent} returns route-segment times and arrival windows, a \emph{Weather Agent} obtains time-aligned forecasts and official warnings, and a \emph{Road and Supply Agent} queries road events and refueling feasibility. Finally, a \emph{Verification Agent} invokes deterministic checks. These names represent proposed logical roles; the architecture may be implemented as separate services or as tool-specific components.
+
+\subsection{Deterministic Feasibility Checks}
+Given candidate plan $P$, the verifier evaluates five Boolean constraints (or returns \emph{unknown} if essential data are missing):
+\begin{align}
+R_1:~&t_{\mathrm{depart}}+\hat{T}_{0.9}^{\mathrm{trip}} \leq
+      \min(t_{\mathrm{dusk}},t_{\mathrm{deadline}}),\\
+R_2:~&d_{k,k+1}\leq \mathrm{Range}(1-\rho)
+      ~\land~\mathrm{StationOpen}(\mathrm{ETA}_{k+1}),\\
+R_3:~&\neg\mathrm{HighRiskTimeOverlap}(P),\\
+R_4:~&\neg\mathrm{Closure}(r),\\
+R_5:~&\mathrm{NumbersTraceable}(P).
+\label{eq:rules}
+\end{align}
+Here $\rho$ denotes a configurable fuel safety reserve. Weather-related risk is a rule-based flag based on official warning thresholds rather than a prediction of crashes; the detailed treatment of flagged segments follows the student's DIC3 rule definitions. If a critical observation is missing, the system must not report the plan as verified.
+
+\subsection{Bounded Generate--Verify--Repair}
+The planner generates a finite set of candidate departure times and route variants. After integrating pace, weather, road and supply data, the verifier evaluates $R_1$--$R_5$. A failing candidate produces structured violations, which the orchestrator uses to revise a route, stop or departure time. Iterations stop when a feasible option is obtained or a configured limit is reached. In the latter case the system reports infeasibility, unresolved evidence and potential alternatives; it must not fabricate availability or timing.
+
+\subsection{Data Governance and Reproducibility}
+The DIC3 specification identifies historical BMW Motorrad Connected GPX tracks, CWA, TDX, terrain, road-network and station datasets as planned inputs. Raw GPX files may reveal home or work locations and should not be committed to a public repository. The intended processing removes the first and last portions of tracks, corrects implausible speed jumps, distinguishes moving time from stops, and stores derived segment records. API keys and location traces remain outside the paper repository. No dataset was provided for model training in this DIC4 draft.
