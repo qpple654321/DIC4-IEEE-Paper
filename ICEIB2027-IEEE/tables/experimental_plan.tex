@@ -1,0 +1,17 @@
+\begin{table*}[!t]
+\centering
+\caption{Planned Experiments and Metrics (No Results Yet)}
+\label{tab:experiments}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{0.095\textwidth}p{0.24\textwidth}Xp{0.25\textwidth}@{}}
+\toprule
+Study & Comparison / intervention & Evaluation design & Metrics\\
+\midrule
+E1: Pacing & Mean speed, road-speed estimates, navigation baseline, linear regression, quantile models & Trip-grouped CV and a chronologically later trip holdout & Moving-time MAE; trip MAE; empirical P90 coverage\\
+E2: Constraint checking & LLM-only; LLM + evidence; LLM + verifier; verifier ablations & Independent oracle over feasible/infeasible/unknown itinerary cases & Hard-rule pass; violation; correct rejection; provenance; latency\\
+E3: Event-aware risk & Rules with and without weather/road context & Historical warnings and closure records, conditional on data availability & Coverage of recorded events; false-alert rate\\
+E4: Case study & Proposed system versus planning baselines & Reconstructed historical touring cases without private GPX release & ETA error; traceability; missing-data behavior\\
+\bottomrule
+\end{tabularx}
+\end{table*}
