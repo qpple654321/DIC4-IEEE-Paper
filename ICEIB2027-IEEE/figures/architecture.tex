@@ -1,0 +1,23 @@
+% Eight-module architecture diagram from the user's DIC3 Moto Touring Copilot.
+\begin{tikzpicture}[>=stealth, every node/.style={font=\scriptsize},
+    module/.style={draw=black!65,rounded corners=4pt,align=center,
+      text width=2.9cm,minimum height=1.23cm,fill=blue!3},
+    verify/.style={module,fill=green!6,draw=green!55!black}]
+\node[module] (rider) at (0,1.85) {\textbf{1 Rider / Scenario}\\Route, deadline, vehicle};
+\node[module] (query) at (3.45,1.85) {\textbf{2 Query and GPX}\\Map, private riding traces};
+\node[module] (planner) at (6.9,1.85) {\textbf{3 Planning / Reasoning}\\Orchestrator and agents};
+\node[module] (output) at (10.35,1.85) {\textbf{8 Output / Interaction}\\ETA, fuel, warnings};
+\node[module] (data) at (0,0) {\textbf{4 Data Acquisition}\\CWA, TDX, OSM, fuel};
+\node[module] (analytics) at (3.45,0) {\textbf{5 Analytics}\\P50 / P90, time windows};
+\node[module] (knowledge) at (6.9,0) {\textbf{6 Domain Knowledge}\\Riding rules, thresholds};
+\node[verify] (checker) at (10.35,0) {\textbf{7 Deterministic Verify}\\Daylight, fuel, closure};
+\draw[->,thick] (rider)--(query);
+\draw[->,thick] (query)--(planner);
+\draw[->,thick] (planner)--(output);
+\draw[->,thick] (data)--(analytics);
+\draw[->,thick] (analytics)--(knowledge);
+\draw[->,thick] (knowledge)--(checker);
+\draw[->,thick] (planner)--(knowledge);
+\draw[->,thick] (checker)--(output);
+\draw[->,dashed,thick,green!45!black] (checker.south) .. controls +(0,-0.65) and +(0,-0.65) .. node[below,font=\tiny]{violations $\rightarrow$ revise plan} (analytics.south);
+\end{tikzpicture}
