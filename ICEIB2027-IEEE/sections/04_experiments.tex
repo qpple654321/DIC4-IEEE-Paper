@@ -1,0 +1,18 @@
+% SOURCE: own DIC3 DESIGN, AI/Analytics and Results sections.
+\section{Evaluation Protocol}
+\label{sec:experiments}
+\subsection{Research Questions and Baselines}
+The framework is currently a proposal and the following experiments are specified for future implementation. No simulation results or measured gains are available. The protocol separates prediction accuracy from constraint verification quality.
+\input{tables/experimental_plan}
+
+\subsection{Train--Test Independence}
+For E1, segments belonging to a single trip must stay in the same fold. Trip-level GroupKFold assesses performance across held-out rides; an additional chronologically later test set evaluates temporal transfer. If GPX-derived records are insufficient, the study must reduce its claims rather than estimate confidence intervals from artificial samples. Candidate predictors include simple mean-speed/road-speed approaches, general navigation estimates where legally and technically available, multiple linear regression, and quantile models.
+
+\subsection{Independent Feasibility Oracle}
+For E2, a separate deterministic script computes the factual constraints (civil twilight, route distances and road closures, fuel-range feasibility, and whether candidate station times fall within published operating intervals). Crucially, the evaluator must not reuse the planning agent's own self-reported decision as its ground truth. Cases should include feasible routes, near-dusk schedules, refueling gaps, conflicting warnings and incomplete API responses. Compare LLM-only, LLM with retrieved evidence, and the proposed verifier-assisted system; also remove individual components to estimate their effect.
+
+\subsection{Metrics and Calibration}
+For travel-time estimation, report segment-level and trip-level MAE, MAPE only where ground-truth durations permit meaningful ratios, and empirical trip-level upper-bound coverage. For itineraries, report independent constraint-pass rate, each-rule violation rate, correct rejection, numeric provenance consistency and abstention rate. Also measure runtime and tool-call overhead. Any selected tuning parameters and conformity scores must be estimated on training and calibration partitions, leaving the test set for a single final evaluation.
+
+\subsection{Threats to Validity}
+The source design is initially focused on one rider, limiting cross-rider generalization. GPX noise, unobserved stops, weather forecast resolution and the incomplete historical availability of road closure and station operating-hour records may affect oracle coverage. Conformal coverage may be compromised by distribution shift between older and newer trips. A cautious result section should distinguish \emph{verified}, \emph{infeasible}, and \emph{unknown} plans rather than treating absent data as evidence of safety.
