@@ -1,0 +1,21 @@
+% SOURCE: student DIC3 README, DESIGN, Proposal summary notes; A-F organization.
+\section{Introduction}
+\label{sec:introduction}
+
+\textbf{A. Attention and motivation.}
+A one-day motorcycle ride through mountainous roads raises a practical question: \emph{at what time should a rider depart to return before dark, while preserving sufficient fuel and avoiding hazardous segments?} This decision involves more than finding a route. Road curvature and slope affect individual pace; weather changes during the trip; and refueling or temporary road restrictions depend on when the rider reaches a specific location. A sequence of apparently reasonable stops may therefore yield an infeasible itinerary.
+
+\textbf{B. Existing limitations.}
+Commercial route planners provide useful travel-time estimates, but a generic estimate is not necessarily calibrated to a particular rider's historical behavior on winding or steep segments. Relevant conditions must also be assembled from several sources, including weather forecasts, road events, and fuel-station information. The TravelPlanner benchmark demonstrates the difficulty of satisfying multiple travel constraints with language agents: the original study reported a 0.6\% final-pass outcome for its strongest tested setup under its evaluation protocol~\cite{xie2024travelplanner}. This benchmark concerns its own multi-day travel tasks, not motorcycle travel, and is not a measurement of the proposed system.
+
+\textbf{C. Proposed remedy.}
+We propose \emph{Moto Touring Copilot}, a pre-departure decision-support framework combining three complementary elements: (i) rider-specific travel-time distributions, (ii) specialized agents that retrieve data aligned to estimated segment-arrival times, and (iii) a deterministic verifier that rejects plans violating explicit constraints. A language model coordinates information gathering and explains candidate itineraries; it does not independently certify numerical feasibility.
+
+\textbf{D. Technical approach.}
+Historical GPX tracks provide rider-specific time observations. Candidate routes are segmented and enriched with road classification, curvature, and terrain features, with travel-time quantiles estimated at the segment level. Trip-level upper bounds are calibrated on held-out trips using conformal methods~\cite{romano2019cqr}. Weather, road, and fuel services provide time-stamped, location-linked context. The planner proposes departure times and stops; a deterministic verifier applies five rule families and feeds any violations into a bounded repair loop.
+
+\textbf{E. Evaluation questions.}
+The proposed protocol addresses four questions. \emph{E1}: Can personalized pace prediction outperform mean-speed or general navigation baselines? \emph{E2}: Does independent deterministic verification reduce hard-constraint violations relative to LLM-only planning? \emph{E3}: Can risk rules identify historical weather or closure scenarios where data are available? \emph{E4}: Can the resulting explanations support realistic cases without inventing missing inputs? Evaluation uses trip-grouped and temporal holdouts and an independently generated oracle for constraints.
+
+\textbf{F. Scope and contributions.}
+This paper contributes a specification of personalized pacing, ETA-aligned multi-agent context acquisition, and transparent feasibility verification. These are \emph{proposed design elements and testable hypotheses}, not verified performance improvements. The scope is pre-departure planning for motorcycle touring; crash prediction and in-motion rider-assistance claims are excluded.
