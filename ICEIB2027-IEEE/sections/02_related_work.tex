@@ -1,0 +1,15 @@
+% SOURCE: own DIC3 DESIGN and research analysis; external papers cited below.
+\section{Related Work}
+\label{sec:related}
+\subsection{Language Agents and Constraint-Aware Planning}
+Language models can compose natural-language itineraries but face difficulty satisfying numerous interdependent conditions. TravelPlanner provides a benchmark with explicit planning constraints and reports a low final-pass rate in its original evaluation~\cite{xie2024travelplanner}. Gundawar \emph{et al.} study an LLM-Modulo strategy in which candidates undergo external checking and feedback-driven revision~\cite{gundawar2024modulo}. Later research examines formal verification tools for complex planning~\cite{hao2025formal}. These results motivate the separation of candidate generation from constraint assessment. However, the benchmark task settings and reported pass rates should not be transferred directly to motorcycle routing.
+
+\subsection{Personalized and Uncertain Travel-Time Modeling}
+A rider's progress varies with curvature, grade, road class, stops, and familiarization. OSMnx provides a reproducible route-network acquisition and analysis workflow that can support feature extraction~\cite{boeing2017osmnx}. Quantile prediction is relevant when a rider needs a conservative arrival-time estimate instead of a single average. Conformalized quantile regression provides a calibration framework with marginal coverage properties under appropriate exchangeability assumptions~\cite{romano2019cqr}. LightGBM is one candidate for nonlinear tabular prediction, rather than an established best-performing solution for this domain~\cite{ke2017lightgbm}. A critical design issue is that the sum of segmentwise upper quantiles is not necessarily a calibrated upper quantile for an entire trip.
+
+\subsection{Context and Operational Constraints}
+A route may be physically traversable but operationally unsuitable when the rider arrives after dusk, encounters a road closure, or reaches a fuel station outside operating hours. Our specification integrates Taiwan Central Weather Administration (CWA) forecasts and warnings, transportation open-data services (TDX), terrain and OpenStreetMap road geometry, and fuel-station metadata. These sources are treated as independently timestamped inputs with potentially incomplete coverage; lack of data cannot be silently converted into a safety guarantee.
+
+\subsection{Positioning}
+Table~\ref{tab:comparison} summarizes the intended difference between generic itinerary generation, verifier-assisted planning, and the proposed motorcycle-specific framework. The comparison describes \emph{design coverage}, not measured superiority.
+\input{tables/comparison}
